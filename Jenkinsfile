@@ -47,6 +47,7 @@ pipeline {
             }
             steps {
                 script {
+                    load "jenkins/gitlab-backup-ci.groovy"
                     sh "TAG=$gitCommit DOCKER_REGISTRY=${DOCKER_REGISTRY} docker compose -f ./ansible/roles/update-tag/files/docker-compose-template.yml config -o ./ansible/roles/update-tag/files/docker-compose.yml"
                     ansiblePlaybook (
                         playbook: './ansible/init.yml',
@@ -62,6 +63,7 @@ pipeline {
         stage("Deploy App") {
             steps {
                 script {
+                    load "jenkins/gitlab-backup-ci.groovy"
                     ansiblePlaybook (
                         playbook: './ansible/main.yml',
                         become: true,
