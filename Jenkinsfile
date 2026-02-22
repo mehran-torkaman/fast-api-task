@@ -64,6 +64,7 @@ pipeline {
             steps {
                 script {
                     load "jenkins/ansible-credential.groovy"
+                    sh "TAG=$gitCommit DOCKER_REGISTRY=${DOCKER_REGISTRY} docker compose -f ./ansible/roles/update-tag/files/docker-compose-template.yml config -o ./ansible/roles/update-tag/files/docker-compose.yml"
                     ansiblePlaybook (
                         playbook: './ansible/main.yml',
                         become: true,
