@@ -1,0 +1,7 @@
+- hosts: target_host
+  become: true
+  gather_facts: no
+  vars_files:
+    - ./roles/docker/vars/main.yml
+  roles:
+    - docker

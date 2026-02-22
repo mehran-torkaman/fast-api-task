@@ -1,0 +1,5 @@
+- hosts: target_host
+  become: true
+  gather_facts: no
+  roles:
+    - update-tag

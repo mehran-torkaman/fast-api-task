@@ -1,0 +1,18 @@
+- name: check app directory existance
+  ignore_errors: true
+  command: ls /opt/app
+  register: app_dir
+
+- name: create app directory
+  when: app_dir.rc != 0
+  file:
+    path: /opt/app
+    state: directory
+
+- name: copy newly generated compose file with new tag to target host
+  copy:
+    src: docker-compose.yml
+    dest: /opt/app
+
+- name: make up and run new tag image
+  command: cd /opt/app && docker-compose up -d

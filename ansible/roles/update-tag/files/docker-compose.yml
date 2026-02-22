@@ -1,0 +1,180 @@
+name: task
+services:
+  app1:
+    container_name: app1
+    depends_on:
+      redis:
+        condition: service_started
+        required: true
+    environment:
+      REDIS_DB: "0"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    image: docker.example.com/app:latest
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:5140
+        syslog-format: rfc5424
+        tag: '{{.Name}}'
+    networks:
+      app_db: null
+      app_front: null
+      app_log: null
+    restart: unless-stopped
+  app2:
+    container_name: app2
+    depends_on:
+      redis:
+        condition: service_started
+        required: true
+    environment:
+      REDIS_DB: "0"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    image: docker.example.com/app:latest
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:5140
+        syslog-format: rfc5424
+        tag: '{{.Name}}'
+    networks:
+      app_db: null
+      app_front: null
+      app_log: null
+    restart: unless-stopped
+  app3:
+    container_name: app3
+    depends_on:
+      redis:
+        condition: service_started
+        required: true
+    environment:
+      REDIS_DB: "0"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    image: docker.example.com/app:latest
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:5140
+        syslog-format: rfc5424
+        tag: '{{.Name}}'
+    networks:
+      app_db: null
+      app_front: null
+      app_log: null
+    restart: unless-stopped
+  haproxy:
+    container_name: haproxy
+    depends_on:
+      app1:
+        condition: service_started
+        required: true
+      app2:
+        condition: service_started
+        required: true
+      app3:
+        condition: service_started
+        required: true
+    image: haproxy:2.9-alpine
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:5140
+        syslog-format: rfc5424
+        tag: '{{.Name}}'
+    networks:
+      app_front: null
+      app_log: null
+    ports:
+      - mode: ingress
+        target: 80
+        published: "8000"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /opt/task/haproxy/haproxy.cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+        read_only: true
+        bind:
+          create_host_path: true
+  redis:
+    container_name: redis
+    entrypoint:
+      - redis-server
+      - /etc/redis.conf
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - --raw
+        - incr
+        - ping
+    image: redis:8.4.1
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:5140
+        syslog-format: rfc5424
+        tag: '{{.Name}}'
+    networks:
+      app_db: null
+      app_log: null
+    ports:
+      - mode: ingress
+        target: 6379
+        published: "6379"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /opt/task/redis/redis.conf
+        target: /etc/redis.conf
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: volume
+        source: redis_data
+        target: /data
+        volume: {}
+  syslog:
+    container_name: syslog
+    image: balabit/syslog-ng:4.10.2
+    networks:
+      app_log: null
+    ports:
+      - mode: ingress
+        target: 514
+        published: "5140"
+        protocol: tcp
+      - mode: ingress
+        target: 514
+        published: "5140"
+        protocol: udp
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /opt/task/syslog-ng/syslog-ng.conf
+        target: /etc/syslog-ng/syslog-ng.conf
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: volume
+        source: syslog_data
+        target: /var/log/containers
+        volume: {}
+networks:
+  app_db:
+    name: task_app_db
+  app_front:
+    name: task_app_front
+  app_log:
+    name: task_app_log
+volumes:
+  redis_data:
+    name: task_redis_data
+  syslog_data:
+    name: task_syslog_data

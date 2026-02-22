@@ -1,0 +1,10 @@
+default_apps:
+  - ca-certificates 
+  - curl
+
+docker_apps:
+  - docker-ce 
+  - docker-ce-cli 
+  - containerd.io 
+  - docker-buildx-plugin
+  - docker-compose-plugin
