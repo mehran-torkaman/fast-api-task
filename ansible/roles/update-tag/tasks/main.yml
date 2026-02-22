@@ -27,7 +27,7 @@
 - name: check syslog-ng config path
   ignore_errors: true
   command: ls /opt/app/syslog-ng
-  register: syslog-ng
+  register: syslog
 
 - name: create haproxy config directory
   when: haproxy.rc != 0
@@ -42,7 +42,7 @@
     state: directory
 
 - name: create syslog-ng config directory
-  when: syslog-ng.rc != 0
+  when: syslog.rc != 0
   file:
     path: /opt/app/syslog-ng
     state: directory
