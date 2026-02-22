@@ -8,7 +8,7 @@ services:
     ports:
       - 6379:6379
     volumes:
-      - ./redis/redis.conf:/etc/redis.conf:ro
+      - /opt/app/redis/redis.conf:/etc/redis.conf:ro
       - redis_data:/data
     entrypoint: ["redis-server", "/etc/redis.conf"]
     healthcheck:
@@ -93,7 +93,7 @@ services:
     ports:
       - 8000:80
     volumes:
-      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - /opt/app/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
     depends_on:
       - app1
       - app2
@@ -113,7 +113,7 @@ services:
     container_name: syslog
     restart: unless-stopped
     volumes:
-      - ./syslog-ng/syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf:ro
+      - /opt/app/syslog-ng/syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf:ro
       - syslog_data:/var/log/containers
     ports:
       - 5140:514/tcp
