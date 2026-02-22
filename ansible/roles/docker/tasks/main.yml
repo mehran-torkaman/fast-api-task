@@ -1,0 +1,66 @@
+- name: update apt cache
+  apt:
+    update_cache: yes
+    state: present
+
+- name: install default apps
+  apt:
+    name: "{{ default_apps }}"
+    state: present
+
+- name: check keyrings dir exists
+  ignore_errors: yes
+  command: ls /etc/apt/keyrings
+  register: keyrings
+
+- name: create keyrings dir
+  when: keyrings.rc != 0
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: 0755
+
+- name: download docker-gpg key
+  shell: curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+
+- name: change gpg key permissions
+  file:
+    path: /etc/apt/keyrings/docker.asc
+    state: file
+    mode: a+r
+
+- name: add docker repository
+  apt_repository:
+    repo: deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu jammy stable
+    state: present
+
+- name: update apt cache
+  apt:
+    update_cache: yes
+    state: present
+
+- name: install docker 
+  apt:
+    name: "{{ docker_apps }}"
+    state: present
+
+- name: check docker-compose existance
+  ignore_errors: true
+  command: which docker-compose
+  register: compose
+
+- name: download docker-compose binary
+  when: compose.rc != 0
+  shell: curl -SL https://github.com/docker/compose/releases/download/v2.32.4/docker-compose-linux-x86_64 -o /usr/local/bin/docker-compose
+
+- name: add execute permission
+  file:
+    path: /usr/local/bin/docker-compose
+    state: file
+    mode: +x 
+
+- name: create link file to docker-compose PATH
+  file:
+    src: /usr/local/bin/docker-compose
+    dest: /usr/bin/docker-compose
+    state: link
