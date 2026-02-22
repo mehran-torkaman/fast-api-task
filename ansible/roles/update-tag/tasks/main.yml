@@ -15,4 +15,4 @@
     dest: /opt/app
 
 - name: make up and run new tag image
-  command: docker-compose up -d -f /opt/app/docker-compose.yml
+  command: docker-compose -f /opt/app/docker-compose.yml up -d
