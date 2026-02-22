@@ -40,11 +40,11 @@ pipeline {
             }
         }
         stage("Deploy Init") {
-            when (
+            when {
                 expression {
                     params.INIT == "true"
                 }
-            )
+            }
             steps {
                 script {
                     sh "TAG=$gitCommit DOCKER_REGISTRY=${DOCKER_REGISTRY} docker compose -f docker-compose-template.yml config -o ./ansible/roles/update-tag/files/docker-compose.yml"
