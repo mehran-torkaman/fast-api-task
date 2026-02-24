@@ -1,93 +1,87 @@
-# test2
+Introduction
 
+This document describes the infrastructure requirements, deployment procedure, and architectural design of the platform. It explains the CI/CD workflow, infrastructure configuration, and runtime behavior of the system in detail.
 
+1. Infrastructure Requirements
 
-## Getting started
+To deploy and operate the platform, the following prerequisites must be met:
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+1.1 Virtual Machine
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+A Virtual Machine (VM) with appropriate resource specifications (CPU, RAM, and storage) is required to host the platform components.
 
-## Add your files
+1.2 Jenkins Runner
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+A Jenkins runner must be available to execute the CI/CD pipeline defined in the Jenkinsfile. 
 
-```
-cd existing_repo
-git remote add origin https://repo.injast.life/devops/test2.git
-git branch -M main
-git push -uf origin main
-```
+1.3 SSH Access
 
-## Integrate with your tools
+Secure SSH access from Jenkins to the target VM must be configured using SSH key-based authentication.
 
-- [ ] [Set up project integrations](https://repo.injast.life/devops/test2/-/settings/integrations)
+2. Initial Configuration
 
-## Collaborate with your team
+2.1 Ansible Inventory Configuration
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+After provisioning the VM, the following variables must be configured in: ./ansible/inventory/host.ini
 
-## Test and Deploy
+  .  ansible_host – IP address or hostname of the VM
 
-Use the built-in continuous integration in GitLab.
+  .  ansible_user – Remote SSH user
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+2.2 Jenkins SSH Credential Configuration
 
-***
+To enable Jenkins to connect to the VM via SSH:
 
-# Editing this README
+Add a new SSH private key credential in the Jenkins Credentials section and assign the credential ID: ansible_ssh_key
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+3. Docker Registry Configuration
 
-## Suggestions for a good README
+During the CI/CD process, Docker images must be pushed to a container registry.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+3.1 Environment Variable
 
-## Name
-Choose a self-explaining name for your project.
+The Docker registry address must be defined using the environment variable: DOCKER_REGISTRY
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+3.3 Registry Credentials (VM)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+The same credentials must also be configured on the target VM to enable:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+  .  Pulling images during deployment
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+  .  Running updated container instances
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+4. First-Time Initialization
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+When running the pipeline for the first time, the INIT parameter in the Jenkinsfile must be set to: true
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+This step ensures that required dependencies are installed on the VM, including:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+  .  Docker Engine
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+  .  Docker Compose
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+5. Platform Architecture
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+After successful pipeline execution, the platform stack is launched.
 
-## License
-For open source projects, say how it is licensed.
+5.1 Load Balancing Layer
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+HAProxy is deployed as the ingress entry point.
+
+It distributes incoming traffic to backend instances.
+
+The load balancing strategy used is Round Robin, ensuring even traffic distribution and improved system performance.
+
+5.2 Logging Mechanism
+
+A dedicated syslog-ng container is deployed to centralize logs.
+
+All container outputs are collected.
+
+Logs are stored in: /var/log/containers/container.log inside the syslog-ng container.
+
+A persistent volume is configured to retain logs for future analysis and processing.
+
+The file diagram.png contains a detailed visual representation.
+
+Thanks for your time reading this documentation.

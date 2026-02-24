@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        DOCKER_REGISTRY     = "docker.injast.life"
+        DOCKER_REGISTRY     = "docker.example.com"
         DOCKER_HOST         = "tcp://docker:2376"
         DOCKER_TLS_VERIFY   = "1"
         DOCKER_TLS_CERTDIR  = "/var/jenkins_home/.docker"
